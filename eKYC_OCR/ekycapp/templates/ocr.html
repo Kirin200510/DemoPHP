@@ -1,0 +1,108 @@
+{% extends 'layout/base.html' %}
+{% block title %}Tra cứu OCR{% endblock %}
+{% block content %}
+<div class="page-heading" style="display: flex; justify-content: space-between; ">
+    <div>
+        <h1>Tra cứu giấy tờ</h1>
+        <p>Chọn đủ hai ảnh JPG/PNG (tối đa 3 MB mỗi ảnh) để thực hiện OCR.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('ocr_history') }}" class="button"><i class="bi bi-clock-history"></i> Xem lịch sử tra cứu</a>
+    </div>
+</div>
+
+<section class="card">
+    <h2>Tải ảnh giấy tờ</h2>
+    <form method="post" action="{{ url_for('ocr_page') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+        <div><label for="front_image">Mặt trước</label><input id="front_image" name="front_image" type="file" accept="image/jpeg,image/png" required></div>
+        <div><label for="back_image">Mặt sau</label><input id="back_image" name="back_image" type="file" accept="image/jpeg,image/png" required></div>
+        </div>
+        <button class="button" type="submit" id="submitBtn">Gửi và phân tích OCR</button>
+    </form>
+
+    <script>
+        const form = document.querySelector('form');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function () {
+            // Vô hiệu hóa nút khi hệ thống đang xử lý
+            submitBtn.disabled = true;
+
+            // Đổi nội dung nút khi đang xử lý
+            submitBtn.textContent = 'Đang tra cứu...';
+        });
+    </script>
+
+</section>
+{% if result or merge_result or ai_result%}
+<h2>Kết quả phân tích</h2>
+<section class="card">
+    <h3>Thông tin tổng hợp</h3>
+    <p style="color: #666; font-size: 0.9em;">*Thông tin này chỉ mang tính chất tham khảo vì tổng hợp dựa trên tính ưu tiên của confidence của hai mặt giấy tờ. Vui lòng đọc kỹ kết quả phân tích bên dưới để đảm bảo độ chính xác của thông tin tổng hợp.</p>
+    {% if merge_result %}
+        <p><strong>Loại giấy tờ:</strong> {{ merge_result.document if merge_result.document != 'N/A' else '' }}</p>
+        <p><strong>Họ tên:</strong> {{ merge_result.name if merge_result.name != 'N/A' else '' }}</p>
+        <p><strong>Số ID giấy tờ:</strong> {{ merge_result.id if merge_result.id != 'N/A' else '' }}</p>
+        <p><strong>Ngày sinh:</strong> {{ merge_result.birthday if merge_result.birthday != 'N/A' else '' }}</p>
+        <p><strong>Giới tính:</strong> {{ merge_result.sex if merge_result.sex != 'N/A' else '' }}</p>
+        <p><strong>Địa chỉ:</strong> {{ merge_result.address if merge_result.address != 'N/A' else '' }}</p>
+        <p><strong>Quê quán:</strong> {{ merge_result.hometown if merge_result.hometown != 'N/A' else '' }}</p>
+        <p><strong>Ngày cấp:</strong> {{ merge_result.issue_date if merge_result.issue_date != 'N/A' else '' }}</p>
+        <p><strong>Ngày hết hạn</strong> {{ merge_result.expiry if merge_result.expiry != 'N/A' else '' }}</p>
+        {%if merge_result.country and merge_result.country != 'N/A' %}
+            <p><strong>Quốc gia:</strong> {{ merge_result.country }}</p>
+        {% endif %}
+        {%if merge_result.nationality and merge_result.nationality != 'N/A' %}
+            <p><strong>Quốc tịch:</strong> {{ merge_result.nationality}}</p>
+        {% endif %}
+        {%if merge_result.ethnicity and merge_result.ethnicity != 'N/A' %}
+            <p><strong>Dân tộc:</strong> {{ merge_result.ethnicity}}</p>
+        {% endif %}
+        {%if merge_result.religion and merge_result.religion != 'N/A' %}
+            <p><strong>Tôn giáo:</strong> {{ merge_result.religion}}</p>
+        {% endif %}
+        {% if merge_result.class and merge_result.class != 'N/A' %}
+            <p><strong>Hạng GPLX:</strong> {{ merge_result.class }}</p>
+        {% endif %}
+        {% if merge_result.issue_by and merge_result.issue_by != 'N/A' %}
+            <p><strong>Nơi cấp:</strong> {{ merge_result.issue_by }}</p>
+        {% endif %}
+        {% if merge_result.optional_data and merge_result.optional_data != 'N/A' %}
+            <p><strong>Thông tin tùy chọn:</strong> {{ merge_result.optional_data }}</p>
+        {% endif %}
+        {% if merge_result.passport_type and merge_result.passport_type != 'N/A' %}
+            <p><strong>Loại hộ chiếu:</strong> {{ merge_result.passport_type }}</p>
+        {% endif %}
+    {% endif %}
+</section>  
+<section class="card">
+    <h3>Kết quả phân tích AI sau khi xử lý OCR</h3>
+    {% if analysis_result %}
+        <h4>Đánh giá độ tin cậy các trường thông tin:</h4>
+        <p>{{analysis_result.confidence_assessment.comment or 'Không có đánh giá'}}</p>
+        <h4>Đánh giá tính hợp lệ của thông tin:</h4>
+        <p>{{analysis_result.validity_assessment.comment or 'Không có đánh giá'}}</p>
+        <h4>Đánh giá tính nhất quán giữa 2 mặt giấy tờ:</h4>
+        <p>{{analysis_result.cross_check_assessment.comment or 'Không có đánh giá'}}</p>
+        <h4>Nhận xét tổng hợp: </h4>
+        <p>{{analysis_result.summary or 'Không có nhận xét'}}</p>
+    {% endif %}
+</section>
+<section class="card">
+    {% if result %}
+    <h3>JSON thô từ eKYC API</h3>
+    <pre>{{ result | tojson(indent=2) }}</pre>
+    {% endif %}
+</section>
+
+{% if duration_ms %}
+    <section class="card">
+        <h3>Tổng thời gian thực hiện</h3>
+        <p>{{ duration_ms }} ms</p>
+    </section>
+{% endif %}
+{% endif %}
+
+{% endblock %}
