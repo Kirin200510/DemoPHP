@@ -1,9 +1,0 @@
-.env
-__pycache__/
-venv/
-*.db
-*.log
-logs/
-instance/logs/
-*.key
-*.crt
