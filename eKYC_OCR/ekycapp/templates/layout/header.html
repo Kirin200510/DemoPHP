@@ -20,20 +20,22 @@
         const menuToggle = document.getElementById("menuToggle");
         const navLinks = document.getElementById("navLinks");
         const navContainer=document.querySelector(".nav");
-        menuToggle.addEventListener("click", function () {
-            const isOpen = navLinks.classList.toggle("active");
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener("click", function () {
+                const isOpen = navLinks.classList.toggle("active");
 
-            const icon = menuToggle.querySelector("i");
+                const icon = menuToggle.querySelector("i");
 
-            icon.classList.toggle("bi-list", !isOpen);
-            icon.classList.toggle("bi-x-lg", isOpen);
+                icon.classList.toggle("bi-list", !isOpen);
+                icon.classList.toggle("bi-x-lg", isOpen);
 
-            navContainer.style.flexDirection= isOpen ? "column" : "row";
-            navContainer.style.alignItems= isOpen ? "flex-start" : "center";
-            navLinks.style.flexDirection= isOpen ? "column" : "row";
+                navContainer.style.flexDirection= isOpen ? "column" : "row";
+                navContainer.style.alignItems= isOpen ? "flex-start" : "center";
+                navLinks.style.flexDirection= isOpen ? "column" : "row";
 
-            menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.setAttribute("aria-label", isOpen ? "Đóng menu" : "Mở menu");
-        });
+                menuToggle.setAttribute("aria-expanded", String(isOpen));
+                menuToggle.setAttribute("aria-label", isOpen ? "Đóng menu" : "Mở menu");
+            });
+        }
     </script>
 </header>
