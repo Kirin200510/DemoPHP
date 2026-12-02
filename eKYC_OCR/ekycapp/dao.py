@@ -71,17 +71,6 @@ def update_ocr_permission(user_id, can_use_ocr):
 
     return user
 
-def delete_user(user_id):
-    user = db.session.get(User, int(user_id))
-    if user is None:
-        return "Không tìm thấy người dùng"
-    if user.role != UserRole.STAFF.value:
-        return "Chỉ có thể xóa tài khoản nhân viên"
-    
-    db.session.delete(user)
-    db.session.commit()
-    return "Tài khoản nhân viên đã được xóa thành công"
-
 def validate_image_inputs(front_image, back_image):
     max_file_size = app.config['MAX_FILE_SIZE']
     if front_image is None or back_image is None:
