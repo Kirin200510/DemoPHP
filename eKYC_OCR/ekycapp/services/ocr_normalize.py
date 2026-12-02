@@ -12,8 +12,8 @@ class OCRNormalize:
         "NEW ID":"CMND 12 số ",
         "OLD ID":"CMND 9 số ",
         "PASSPORT":"Hộ chiếu",
-        "DRIVING LICENSE OLD":"GPLX thẻ cũ",
-        "DRIVING LICENSE PET":"GPLX thẻ nhựa",
+        "DRIVER LICENSE OLD":"GPLX thẻ cũ",
+        "DRIVER LICENSE PET":"GPLX thẻ nhựa",
         "CHIP ID":"CCCD gắn chip",
         "POLICE ID": "Thẻ công an",
         "ARMY ID": "Thẻ quân đội",
@@ -38,6 +38,7 @@ class OCRNormalize:
         "REAL":"Thật",
         "FAKE":"Giả mạo",
         "CORNER":"Bị cắt góc",
+        "CONER":"Bị cắt góc",
         "PUNCH":"Bị đục lỗ ",
         "BW":"Photocopy đen trắng"
     }
@@ -118,7 +119,6 @@ class OCRNormalize:
         category=None
         error_message=None
         errors=[]
-        print("CODES:",codes)
         for code in codes:
             if code not in (200,402):
                 category,error_message=self.RESULT_CODES.get(code) or (None,None)

@@ -26,6 +26,14 @@ def get_conf(conf):
             return None
         except (ValueError, TypeError):
             return None
+    elif isinstance(conf,(list,tuple)):
+        try:
+            confs=[float(value) for value in conf]
+            if any(value < 0 or value > 1 for value in confs):
+                return None
+            return min(confs)
+        except (ValueError, TypeError):
+            return None
     else:
         return None
 

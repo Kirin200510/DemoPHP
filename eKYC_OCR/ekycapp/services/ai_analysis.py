@@ -255,7 +255,7 @@ Giữ nguyên các khóa trong cấu trúc sau:
     "comment": "Nhận xét tổng quan tính hợp lệ."
   },
   "cross_check_assessment": {
-    "overall_status": "mismatched",
+    "overall_status": "unmatched",
     "matched_fields": ["name", "birthday"],
     "unmatched_fields": ["id", "expiry"],
     "not_compared_fields": ["sex"],
@@ -295,11 +295,24 @@ Giữ nguyên các khóa trong cấu trúc sau:
                     }
                 ]
             )
-            result=json.loads(response.choices[0].message.content)
-            if not isinstance(result, dict):
-                app.logger.error("AI analysis returned invalid format")
-                raise AIAnalysisError("Kết quả AI phân tích không hợp lệ")
-            return result
+            if not response or not hasattr(response, 'choices') or len(response.choices) == 0:
+                app.logger.error("AI analysis returned empty response")
+                raise AIAnalysisError("Kết quả AI phân tích trống. Vui lòng thử lại sau khi LLM hoạt động trở lại.")
+            else:
+                content=response.choices[0].message.content or ""
+                if not isinstance(content, str) or not content.strip():
+                    app.logger.error("AI analysis returned empty or error type content")
+                    raise AIAnalysisError("Kết quả AI phân tích trống hoặc không hợp lệ. Vui lòng thử lại sau khi LLM hoạt động trở lại.")
+                result=json.loads(content)
+
+                if not isinstance(result, dict):
+                    app.logger.error("AI analysis returned invalid format")
+                    raise AIAnalysisError("Kết quả AI phân tích không hợp lệ")
+
+                required_keys=["confidence_assessment", "validity_assessment", "cross_check_assessment", "summary"]
+                if any(result.get(key) is None or result.get(key)==[] or result.get(key)=={} for key in required_keys):
+                    raise AIAnalysisError("Kết quả AI phân tích thiếu các trường dữ liệu bắt buộc.")
+                return result
         except (OpenAIError,ValueError) as e:
             app.logger.error("AI analysis error: %s", str(e))
             raise AIAnalysisError(f"Lỗi phân tích AI: {str(e)}")

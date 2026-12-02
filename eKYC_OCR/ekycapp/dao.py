@@ -1,6 +1,7 @@
 from ekycapp.models import User, UserRole, OCRAuditlog, OCRLookup
 from ekycapp import db,app
 from ekycapp.services.audit_crypto import AuditCrypto
+from PIL import Image, UnidentifiedImageError
 
 def get_user_by_id(user_id):
     return db.session.get(User, int(user_id))
@@ -94,11 +95,21 @@ def validate_image_inputs(front_image, back_image):
         len_back=len(back_image.read())
         front_image.seek(0) 
         back_image.seek(0)  # Reset con trỏ tệp về đầu 
-        print("Kiểu ảnh:", front_image.content_type, back_image.content_type)
         if len_front == 0 or len_back == 0:
             return "Ảnh tải lên không hợp lệ hoặc bị rỗng"
         elif len_front > int(max_file_size) or len_back > int(max_file_size):
             return "Kích thước 1 trong 2 ảnh vượt quá giới hạn 3MB"
+        try:
+            for image in (front_image, back_image):
+                with Image.open(image) as img:
+                    if img.format not in ['JPEG', 'PNG']:
+                        return "Nội dung file không phải là ảnh PNG/JPG hợp lệ"
+                    img.verify()
+        except (UnidentifiedImageError,OSError, ValueError):
+            return "Ảnh tải lên không hợp lệ hoặc bị hỏng"
+        finally:
+            front_image.seek(0)
+            back_image.seek(0)
     return "valid image"
 
 # tạo lịch sử tra cứu
@@ -121,8 +132,9 @@ def create_ocr_lookup(user_id,duration_ms=None):
 def save_ocr_audit(lookup_id, response, ekyc_duration_ms=None):
     audit_crypto = AuditCrypto()
     result = response.get("result") if isinstance(response, dict) else {}
-    before = result.get("before", {}).get("data", {})
-    after= result.get("after", {}).get("data", {})
+    result = result if isinstance(result, dict) else {}
+    before =(result.get("before") or {}).get("data") or {}
+    after= (result.get("after") or {}).get("data") or {}
     try:
         new_audit = OCRAuditlog(
             lookup_id=lookup_id,
@@ -157,7 +169,7 @@ def update_ocr_lookup(lookup_id, status, analysis, duration_ms=None):
         
         db.session.commit()
         return lookup
-    except ValueError as e:
+    except Exception as e:
         db.session.rollback() 
         app.logger.error("event=ocr_lookup_update_failed | lookup_id=%s | error=%s", lookup.id, str(e))
         raise e
@@ -174,19 +186,37 @@ def get_ocr_lookups_by_user(user_id):
             except ValueError as e:
                 lookup.analysis_decrypted = None
                 app.logger.error("event=ocr_lookup_decrypt_failed | lookup_id=%s | error=%s", lookup.id, str(e))
-                raise e
+        
+        if lookup.audit:
+            lookup.audit.response_decrypted = None
+            if lookup.audit.response_encrypted:
+                try:
+                    lookup.audit.response_decrypted = audit_crypto.decrypt_json(lookup.audit.response_encrypted)
+                except ValueError as e:
+                    lookup.audit.response_decrypted = None
+                    app.logger.error("event=ocr_audit_decrypt_failed | audit_id=%s | error=%s", lookup.audit.id, str(e))
     return lookups
 
-def get_ocr_audits_by_lookups(lookups):
-    audit_crypto = AuditCrypto()
-    audits=db.session.query(OCRAuditlog).filter(OCRAuditlog.lookup_id.in_([lookup.id for lookup in lookups])).all()
-    for audit in audits:
-        audit.response_decrypted = None
-        if audit and audit.response_encrypted:
-            try:
-                audit.response_decrypted = audit_crypto.decrypt_json(audit.response_encrypted)
-            except ValueError as e:
-                audit.response_decrypted = None
-                app.logger.error("event=ocr_audit_decrypt_failed | audit_id=%s | error=%s", audit.id, str(e))
-                raise e
-    return audits
+
+def get_statistic_lookup():
+    total_lookups=db.session.query(OCRLookup).count()
+    total_success=db.session.query(OCRLookup).filter_by(status="success").count()
+    total_failed=db.session.query(OCRLookup).filter_by(status="failed").count()
+    total_average_duration_success=db.session.query(db.func.avg(OCRLookup.duration_ms)).filter(OCRLookup.status == "success").scalar() or 0
+    total_average_duration_failed=db.session.query(db.func.avg(OCRLookup.duration_ms)).filter(OCRLookup.status == "failed").scalar() or 0
+    total_average_duration= {
+        "success": round(total_average_duration_success, 2),
+        "failed": round(total_average_duration_failed, 2)
+    }
+    total_average_ekyc_duration=db.session.query(db.func.avg(OCRAuditlog.ekyc_duration)).scalar() or 0
+    total_average_ekyc_duration=round(total_average_ekyc_duration, 2)
+    return {
+        "total_lookups":total_lookups,
+        "total_foreach_status":[
+            total_success,
+            total_failed,
+            total_lookups - total_success - total_failed
+        ],
+        "total_average_duration":total_average_duration,
+        "total_average_ekyc_duration":total_average_ekyc_duration
+    }

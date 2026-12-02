@@ -16,7 +16,7 @@ class UserRole(RoleEnum):
 class Base(db.Model):
     __abstract__ = True
     id = Column(Integer, primary_key=True, autoincrement=True)
-    created_at=Column(DateTime, default=datetime.now())
+    created_at=Column(DateTime, default=datetime.now,onupdate=datetime.now)
 
 class User(Base, UserMixin):
     username=Column(String(50), unique=True, nullable=False)
@@ -25,7 +25,7 @@ class User(Base, UserMixin):
     can_use_ocr=Column(Boolean, default=False)
     role=Column(Integer, nullable=False, default=UserRole.STAFF.value)
     is_active=Column(Integer, default=True)
-    updated_at=Column(DateTime, default=datetime.now(), onupdate=datetime.now())
+    updated_at=Column(DateTime, default=datetime.now, onupdate=datetime.now)
     ocrlookups=relationship('OCRLookup', backref='user', lazy=True)
 
     def set_password(self, password):

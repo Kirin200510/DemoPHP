@@ -9,7 +9,8 @@ from flask_limiter.util import get_remote_address
 
 
 app = Flask(__name__)
-log_dir='/home/user/eKYC_OCR/instance/logs'
+load_dotenv()  
+log_dir = os.getenv('LOG_DIR') or app.instance_path
 
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
@@ -29,8 +30,6 @@ if not any(isinstance(handler, RotatingFileHandler) for handler in app.logger.ha
     app.logger.addHandler(file_handler)
 app.logger.setLevel(logging.INFO)
 
-
-load_dotenv()
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
 app.config['EKYC_API_URL'] = os.getenv('EKYC_API_URL')
@@ -55,7 +54,5 @@ csrf = CSRFProtect(app)
 
 login.login_view = 'login_my_user'
 
-if __name__ == '__main__':
-    app.run(debug=True,port=5000,ssl_context=('127.0.0.1.crt', '127.0.0.1.key'))  # Chạy ứng dụng Flask với SSL
 
    

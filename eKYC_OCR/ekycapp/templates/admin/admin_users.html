@@ -5,17 +5,16 @@
     <h1>Quản lý nhân viên</h1>
     <p>Tạo tài khoản và quản lý quyền sử dụng OCR.</p>
 </div>
-<div class="admin-grid">    
+<div>    
     <section class="card"><h2>Danh sách nhân viên</h2>
-        <div class="table-wrap">
+        <div>
             <table>
                 <thead>
                     <tr>
                         <th>Họ tên</th>
                         <th>Tài khoản</th>
                         <th>Quyền OCR</th>
-                        <th>Thao tác</th>
-                        <th></th>
+                        <th >Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -23,7 +22,7 @@
                     <tr>
                         <td>{{ user.full_name }}</td>
                         <td>{{ user.username }}</td><td>{{ 'Đã cấp' if user.can_use_ocr else 'Chưa cấp' }}</td>
-                        <td>
+                        <td style="text-align: right;">
                             <form method="post" action="{{ url_for('update_user_ocr_permission', user_id=user.id) }}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <input type="hidden" name="can_use_ocr" value="{{ 'False' if user.can_use_ocr else 'True' }}">
@@ -43,7 +42,7 @@
             <label for="full_name">Họ tên</label><input id="full_name" name="full_name" required>
             <label for="new_username">Tên đăng nhập</label><input id="new_username" name="username" required>
             <label for="new_password">Mật khẩu ban đầu</label><input id="new_password" name="password" type="password" required>
-            <label class="check"><input name="can_use_ocr" type="checkbox" value="on"> Cấp quyền OCR </label>
+            <label for="can_use_ocr"><input name="can_use_ocr" type="checkbox" value="on"> Cấp quyền OCR </label>
             <button class="button full" type="submit">Tạo tài khoản</button>
         </form>
     </section>

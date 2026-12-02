@@ -1,4 +1,4 @@
-import os,requests
+import os,requests,time
 from abc import ABC, abstractmethod
 from ekycapp.decorators import measure_time
 from flask import current_app as app
@@ -42,11 +42,17 @@ class VNNICOCRProvider(OCRProvider):
                 back_image["content_type"]
             )
         }
+        MAX_API_TIME=10
+        timeout_time=MAX_API_TIME+ time.perf_counter()
+
         for attempt in range(2):  # Cơ chế  retry 
+            remaining=timeout_time - time.perf_counter()
+            if remaining <= 0:
+                raise OCRServiceError("Dịch vụ OCR xử lý quá thời gian cho phép.")
             try:
-                response = requests.post(self.api_url, headers=headers, files=files, timeout=20)
+                response = requests.post(self.api_url, headers=headers, files=files, timeout=remaining)
                 response.encoding='utf-8'
-                if response.status_code in (500, 501, 502, 503, 504) and attempt == 0:
+                if 500 <= response.status_code < 600 and attempt == 0:
                     app.logger.warning("ekyc_api_ocr_response_code_error_retry, attempt=%s, retry=%s", attempt+1, 2)
                     continue
                 response.raise_for_status()  # Kiểm tra lỗi HTTP
@@ -55,7 +61,7 @@ class VNNICOCRProvider(OCRProvider):
                     data=response.json()
                     result=data.get("result")
                     if isinstance(result, dict):
-                        for key in ("before","after"):
+                        for key in ("before","after"): 
                             side=result.get(key)
                             side_data=side.get("data") if isinstance(side, dict) else None
                             side_code=side_data.get("result_code") if isinstance(side_data, dict) and "result_code" in side_data else None

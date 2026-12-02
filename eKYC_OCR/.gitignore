@@ -5,5 +5,7 @@ venv/
 *.log
 logs/
 instance/logs/
+instance/
 *.key
 *.crt
+

@@ -36,7 +36,7 @@
     </script>
 
 </section>
-{% if result or merge_result or ai_result%}
+{% if merge_result%}
 <h2>Kết quả phân tích</h2>
 <section class="card">
     <h3>Thông tin tổng hợp</h3>
@@ -54,8 +54,8 @@
         {%if merge_result.country and merge_result.country != 'N/A' %}
             <p><strong>Quốc gia:</strong> {{ merge_result.country }}</p>
         {% endif %}
-        {%if merge_result.nationality and merge_result.nationality != 'N/A' %}
-            <p><strong>Quốc tịch:</strong> {{ merge_result.nationality}}</p>
+        {%if merge_result.national and merge_result.national != 'N/A' %}
+            <p><strong>Quốc tịch:</strong> {{ merge_result.national}}</p>
         {% endif %}
         {%if merge_result.ethnicity and merge_result.ethnicity != 'N/A' %}
             <p><strong>Dân tộc:</strong> {{ merge_result.ethnicity}}</p>
@@ -77,32 +77,59 @@
         {% endif %}
     {% endif %}
 </section>  
+{%endif%}
+{% if analysis_result %}
 <section class="card">
     <h3>Kết quả phân tích AI sau khi xử lý OCR</h3>
-    {% if analysis_result %}
-        <h4>Đánh giá độ tin cậy các trường thông tin:</h4>
-        <p>{{analysis_result.confidence_assessment.comment or 'Không có đánh giá'}}</p>
-        <h4>Đánh giá tính hợp lệ của thông tin:</h4>
-        <p>{{analysis_result.validity_assessment.comment or 'Không có đánh giá'}}</p>
-        <h4>Đánh giá tính nhất quán giữa 2 mặt giấy tờ:</h4>
-        <p>{{analysis_result.cross_check_assessment.comment or 'Không có đánh giá'}}</p>
-        <h4>Nhận xét tổng hợp: </h4>
-        <p>{{analysis_result.summary or 'Không có nhận xét'}}</p>
-    {% endif %}
+    <h4>Đánh giá độ tin cậy các trường thông tin:</h4>
+    <p>{{analysis_result.confidence_assessment.comment or 'Không có đánh giá'}}</p>
+    <h4>Đánh giá tính hợp lệ của thông tin:</h4>
+    <p>{{analysis_result.validity_assessment.comment or 'Không có đánh giá'}}</p>
+    <h4>Đánh giá tính nhất quán giữa 2 mặt giấy tờ:</h4>
+    <p>{{analysis_result.cross_check_assessment.comment or 'Không có đánh giá'}}</p>
+    <h4>Nhận xét tổng hợp: </h4>
+    <p>{{analysis_result.summary or 'Không có nhận xét'}}</p>
 </section>
 <section class="card">
-    {% if result %}
+    <h3 style="color:red;">Các cảnh báo sau khi phân tích</h3>
+    {%if analysis_result.confidence_assessment.low_confidence_fields%}
+    <h4>Các trường thông tin có độ tin cậy thấp (dưới ngưỡng 0.8):</h4>
+    <ul>
+        {%for field in analysis_result.confidence_assessment.low_confidence_fields%}
+        <li>{{field.field}} - {{field.min_score}}</li>
+        {%endfor%}
+    </ul>
+    {%endif%}
+    {%if analysis_result.validity_assessment.warnings%}
+    <h4>Các cảnh báo về tính hợp lệ của thông tin:</h4>
+    <ul>
+        {%for warning in analysis_result.validity_assessment.warnings%}
+        <li>{{warning}}</li>
+        {%endfor%}
+    </ul>
+    {%endif%}
+    {%if analysis_result.cross_check_assessment.warnings %}
+    <h4>Các cảnh báo về tính nhất quán giữa 2 mặt giấy tờ:</h4>
+    <ul>
+        {%for warning in analysis_result.cross_check_assessment.warnings%}
+        <li>{{warning}}</li>
+        {%endfor%}
+    </ul>
+    {%endif%}
+    {%if analysis_result.cross_check_assessment.unmatched_fields %}
+    <h4>Các trường không khớp giữa 2 mặt giấy tờ:</h4>
+    <ul>
+        {%for field in analysis_result.cross_check_assessment.unmatched_fields%}
+        <li>{{field}}</li>
+        {%endfor%}
+    </ul>
+    {%endif%}
+</section>
+{% endif %}
+{% if result %}
+<section class="card">
     <h3>JSON thô từ eKYC API</h3>
     <pre>{{ result | tojson(indent=2) }}</pre>
-    {% endif %}
-</section>
-
-{% if duration_ms %}
-    <section class="card">
-        <h3>Tổng thời gian thực hiện</h3>
-        <p>{{ duration_ms }} ms</p>
-    </section>
+</section> 
 {% endif %}
-{% endif %}
-
 {% endblock %}
