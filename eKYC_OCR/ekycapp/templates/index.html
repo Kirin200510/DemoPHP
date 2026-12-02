@@ -1,0 +1,15 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Trang chủ{% endblock %}
+
+{% block content %}
+    <h1>Chào mừng đến với eKYC</h1>
+    <p>Xin chào, <strong style="color: #007bff;">{{ user.full_name }}</strong>!</p>
+    <section class="card"><h2>Tra cứu OCR</h2><p>Tải ảnh mặt trước và mặt sau để xem thông tin nhận diện và đánh giá AI.</p>
+    {% if user.can_use_ocr %}<a class="button" href="{{ url_for('ocr_page') }}">Mở tra cứu</a>{% else %}<p class="muted">Tài khoản chưa được cấp quyền OCR.</p>{% endif %}
+    </section>
+    {% if user.role == 1 %}
+    <section class="card"><h2>Quản lý tài khoản nhân viên</h2><p>Tạo tài khoản và cấp hoặc thu hồi quyền sử dụng OCR.</p><a class="button" href="{{ url_for('admin_users') }}">Quản lý tài khoản</a></section>
+    {% endif %}
+    <section class="card"><h2>Lịch sử tra cứu OCR</h2><p>Xem lại các lần tra cứu giấy tờ đã thực hiện.</p><a class="button" href="{{ url_for('ocr_history') }}">Xem lịch sử</a></section>
+{% endblock %}
