@@ -10,6 +10,7 @@
     </section>
     {% if user.role == 1 %}
     <section class="card"><h2>Quản lý tài khoản nhân viên</h2><p>Tạo tài khoản và cấp hoặc thu hồi quyền sử dụng OCR.</p><a class="button" href="{{ url_for('admin_users') }}">Quản lý tài khoản</a></section>
+    <section class="card"><h2>Thống kê tra cứu OCR</h2><p>Xem thống kê tổng quan về các lần tra cứu giấy tờ.</p><a class="button" href="{{ url_for('admin_dashboard') }}">Xem thống kê</a></section>
     {% endif %}
     <section class="card"><h2>Lịch sử tra cứu OCR</h2><p>Xem lại các lần tra cứu giấy tờ đã thực hiện.</p><a class="button" href="{{ url_for('ocr_history') }}">Xem lịch sử</a></section>
 {% endblock %}
