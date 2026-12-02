@@ -16,7 +16,7 @@ class UserRole(RoleEnum):
 class Base(db.Model):
     __abstract__ = True
     id = Column(Integer, primary_key=True, autoincrement=True)
-    created_at=Column(DateTime, default=datetime.now,onupdate=datetime.now)
+    created_at=Column(DateTime, default=datetime.now)
 
 class User(Base, UserMixin):
     username=Column(String(50), unique=True, nullable=False)
