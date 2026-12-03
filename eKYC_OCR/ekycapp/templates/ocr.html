@@ -43,14 +43,14 @@
     <p style="color: #666; font-size: 0.9em;">*Thông tin này chỉ mang tính chất tham khảo vì tổng hợp dựa trên tính ưu tiên của confidence của hai mặt giấy tờ. Vui lòng đọc kỹ kết quả phân tích bên dưới để đảm bảo độ chính xác của thông tin tổng hợp.</p>
     {% if merge_result %}
         <p><strong>Loại giấy tờ:</strong> {{ merge_result.document if merge_result.document != 'N/A' else '' }}</p>
-        <p><strong>Họ tên:</strong> {{ merge_result.name if merge_result.name != 'N/A' else '' }}</p>
-        <p><strong>Số ID giấy tờ:</strong> {{ merge_result.id if merge_result.id != 'N/A' else '' }}</p>
-        <p><strong>Ngày sinh:</strong> {{ merge_result.birthday if merge_result.birthday != 'N/A' else '' }}</p>
-        <p><strong>Giới tính:</strong> {{ merge_result.sex if merge_result.sex != 'N/A' else '' }}</p>
+        <p><strong>Họ tên:</strong> {{ merge_result.name if merge_result.name else '' }}</p>
+        <p><strong>Số ID giấy tờ:</strong> {{ merge_result.id if merge_result.id else '' }}</p>
+        <p><strong>Ngày sinh:</strong> {{ merge_result.birthday if merge_result.birthday else '' }}</p>
+        <p><strong>Giới tính:</strong> {{ merge_result.sex if merge_result.sex else '' }}</p>
         <p><strong>Địa chỉ:</strong> {{ merge_result.address if merge_result.address != 'N/A' else '' }}</p>
         <p><strong>Quê quán:</strong> {{ merge_result.hometown if merge_result.hometown != 'N/A' else '' }}</p>
         <p><strong>Ngày cấp:</strong> {{ merge_result.issue_date if merge_result.issue_date != 'N/A' else '' }}</p>
-        <p><strong>Ngày hết hạn</strong> {{ merge_result.expiry if merge_result.expiry != 'N/A' else '' }}</p>
+        <p><strong>Ngày hết hạn</strong> {{ merge_result.expiry if merge_result.expiry else '' }}</p>
         {%if merge_result.country and merge_result.country != 'N/A' %}
             <p><strong>Quốc gia:</strong> {{ merge_result.country }}</p>
         {% endif %}
