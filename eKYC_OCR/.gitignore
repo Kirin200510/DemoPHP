@@ -1,0 +1,12 @@
+.env
+__pycache__/
+venv/
+*.db
+*.log
+logs/
+instance/logs/
+instance/
+*.key
+*.crt
+static/images/
+
