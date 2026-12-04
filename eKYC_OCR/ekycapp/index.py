@@ -159,7 +159,7 @@ def ratelimit_handler(e):
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
     app.logger.warning("event=ocr_csrf_error | ip=%s | user_id=%s | error=%s", get_remote_address(), current_user.get_id() if current_user.is_authenticated else None, str(e))
-    return render_template('ocr.html', error="Lỗi CSRF: Token xác thực không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.", result=None), 400
+    return render_template('login.html', error="Lỗi CSRF: Token xác thực không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.", result=None), 400
 
 
 # Phần chức năng của admin
