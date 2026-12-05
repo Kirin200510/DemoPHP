@@ -164,7 +164,7 @@ def update_ocr_lookup(lookup_id, status, analysis, duration_ms=None):
     try:
         lookup = db.session.get(OCRLookup, int(lookup_id))
         if lookup is None:
-            return "Không tìm thấy lịch sử tra cứu"
+            raise ValueError("Không tìm thấy lịch sử tra cứu")
         lookup.status = status
         if duration_ms is not None:
             lookup.duration_ms = duration_ms
