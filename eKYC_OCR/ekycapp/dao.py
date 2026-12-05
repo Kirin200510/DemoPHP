@@ -176,7 +176,7 @@ def update_ocr_lookup(lookup_id, status, analysis, duration_ms=None):
         return lookup
     except Exception as e:
         db.session.rollback() 
-        app.logger.error("event=ocr_lookup_update_failed | lookup_id=%s | error=%s", lookup.id, str(e))
+        app.logger.error("event=ocr_lookup_update_failed | lookup_id=%s | error=%s", lookup_id, str(e))
         raise ValueError("Lỗi khi cập nhật kết quả phân tích OCR")
         
 
