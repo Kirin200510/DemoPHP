@@ -102,7 +102,7 @@ II. ĐÁNH GIÁ ĐỘ TIN CẬY OCR
    - Không đề cập trường đó trong nhận xét confidence.
 3. Quy tắc bỏ qua chỉ áp dụng cho confidence, không áp dụng cho các tín hiệu hợp lệ quan trọng như id_check, id_logic hoặc expiry.
 4. Với trường có dữ liệu, đọc toàn bộ phần tử trong danh sách confidence.
-5. Sử dụng confident_thr được cung cấp trong dữ liệu đầu vào làm ngưỡng đánh giá nếu hợp lệ, nếu không có thì mặc định 0.8.
+5. Bắt buộc sử dụng confident_thr từ dữ liệu đầu vào làm ngưỡng đánh giá confidence.
 6. Một trường đạt ngưỡng khi TẤT CẢ phần tử >= confident_thr.
 7. Nếu bất kỳ phần tử nào < confident_thr, đánh dấu trường đó "low".
 8. Ghi rõ field, source (before/after), min_score và lý do cảnh báo.
