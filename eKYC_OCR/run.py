@@ -1,27 +1,10 @@
 
-import subprocess
 import sys
 from pathlib import Path
 import os
+from ekycapp import app
 
 ROOT = Path(__file__).resolve().parent
-
-# Cài thư viện
-subprocess.run(
-    [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"],
-    cwd=ROOT, check=True
-)
-
-from ekycapp import app, db
-
-# Chỉ seed khi chưa có database
-with app.app_context():
-    db_file = Path(db.engine.url.database)
-    if not db_file.exists():
-        subprocess.run(
-            [sys.executable, "seed_db.py"],
-            cwd=ROOT, check=True
-        )
 
 # Chạy server
 use_https = os.getenv('USE_HTTPS', 'false').lower() == 'true'
