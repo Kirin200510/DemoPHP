@@ -1,0 +1,56 @@
+{% extends 'layout/base.html' %}
+{% block title %}Thống kê{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <h1>Trang thống kê</h1>
+    <p>Chào mừng bạn đến với trang thống kê dữ liệu!</p>
+</div>
+<div>
+    <section class="card" style="font-weight: bold;">
+        <h2>Thống kê tra cứu OCR</h2>
+        <p>Tổng số tra cứu: {{ statistics.total_lookups }}</p>
+        <p>Tổng thời gian trung bình xử lý tra cứu thành công: {{ statistics.total_average_duration.success }} ms</p>
+        <p>Tổng thời gian trung bình xử lý tra cứu thất bại: {{ statistics.total_average_duration.failed }} ms</p>
+        <p>Thời gian trung bình xử lý API eKYC: {{ statistics.total_average_ekyc_duration }} ms</p>
+        <canvas id="statisticChart">Biểu đồ hiện không khả dụng</canvas>
+    </section>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('statisticChart').getContext('2d');
+        const data = {{ total_foreach_status}};
+        const xlabels = ["Thành công", "Thất bại", "Đang xử lý"];
+        const barColors = ["green", "red", "blue"];
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: xlabels,
+                datasets: [{
+                    backgroundColor: barColors,
+                    data: data
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false,
+                        
+                    },
+                    title: {
+                        display: true,
+                        text: 'Thống kê tra cứu OCR theo trạng thái',
+                        font: {
+                            size: 18
+                        }
+                    }
+                }
+            },
+        });
+    });
+</script>
+ 
+ 
+
+{%endblock%}
