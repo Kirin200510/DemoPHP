@@ -1,0 +1,13 @@
+.env
+__pycache__/
+venv/
+*.db
+*.log
+logs/
+instance/logs/
+instance/
+*.key
+*.crt
+static/images/cccd_scan_1.jpeg
+o_result.txt
+test_users.csv
