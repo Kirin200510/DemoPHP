@@ -8,7 +8,8 @@ from gevent.lock import Semaphore
 import csv
 from collections import deque
 
-with open("/home/user/eKYC_OCR/ekycapp/test_users.csv", encoding="utf-8") as f:
+BASE_DIR = Path(__file__).resolve().parent
+with open(BASE_DIR / "test_users.csv", encoding="utf-8") as f:
     users = deque(csv.DictReader(f))
 
 load_dotenv() 
@@ -34,7 +35,7 @@ class OCRUser(HttpUser):
         if not self.csrf_token:
             raise StopUser()
 
-        with open("/home/user/eKYC_OCR/ekycapp/static/images/cccd_scan_1.jpeg", "rb") as f:
+        with open(BASE_DIR / "static/images/cccd_scan_1.jpeg", "rb") as f:
             with self.client.post(
                 "/ocr", 
                 files={
@@ -52,7 +53,7 @@ class OCRUser(HttpUser):
                     response.failure("Redirected to login page, session may have expired.")
                 else:
                     response.success()
-                path=Path("/home/user/eKYC_OCR/ekycapp/o_result.txt")
+                path=BASE_DIR / "o_result.txt"
                 with file_lock:
                     with open(path,"a",encoding="utf-8") as f:
                         f.write("\n===== OCR Result =====\n")
