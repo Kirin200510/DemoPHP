@@ -325,6 +325,7 @@ Giữ nguyên các khóa trong cấu trúc sau:
                 required_keys=["confidence_assessment", "validity_assessment", "cross_check_assessment", "summary"]
                 if any(result.get(key) is None or result.get(key)==[] or result.get(key)=={} for key in required_keys):
                     raise AIAnalysisError("Kết quả AI phân tích thiếu các trường dữ liệu bắt buộc.")
+                app.logger.info("AI analysis completed successfully in %.2f ms", (time.perf_counter() - start_time) * 1000)
                 return result
         except asyncio.TimeoutError as e:
             app.logger.error("AI analysis timed out: %s", str(e))
