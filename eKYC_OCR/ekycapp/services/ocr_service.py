@@ -4,6 +4,8 @@ from flask import current_app as app
 import asyncio
 import httpx
 
+MAX_API_TIME=8.5
+
 class OCRServiceError(Exception):
     pass
 class OCRProvider(ABC):
@@ -18,7 +20,6 @@ class VNNICOCRProvider(OCRProvider):
 
     async def call_ekyc_api(self,headers,files,lookup_id=None):
         loop=asyncio.get_running_loop()
-        MAX_API_TIME=8.5
         timeout_time=loop.time() + MAX_API_TIME
         async with httpx.AsyncClient() as client:
             for attempt in range(2):  # Cơ chế retry
